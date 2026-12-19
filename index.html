@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Binge Planner – plan how long a TV show will take to watch</title>
+  <meta name="description" content="Search a TV show, choose seasons, and see how much time you need each day to finish it. Powered by the TVmaze API.">
+
+  <!-- Bootstrap 5.3.3 (CSS only) -->
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+        crossorigin="anonymous">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <p class="eyebrow mb-1">For viewers with a busy week</p>
+      <h1 class="site-title">Binge Planner</h1>
+      <p class="site-tagline mb-0">
+        Pick a show, choose the seasons you want, and find out how much time you need each day to finish.
+      </p>
+    </div>
+  </header>
+
+  <main id="main" class="container py-4">
+
+    <!-- ===== Step 1: search ===== -->
+    <section class="mb-5" aria-labelledby="search-heading">
+      <h2 id="search-heading" class="section-title">1. Find a show</h2>
+
+      <form id="search-form" role="search" novalidate>
+        <label for="search-input" class="form-label fw-semibold">Show title</label>
+        <div class="input-group input-group-lg">
+          <input id="search-input" name="q" type="search" class="form-control"
+                 autocomplete="off" placeholder="e.g. The Office"
+                 aria-describedby="search-hint search-error" maxlength="100" required>
+          <button id="search-button" type="submit" class="btn btn-primary px-4">Search</button>
+        </div>
+        <div id="search-hint" class="form-text">Press Enter or choose Search. Results come from TVmaze.</div>
+        <div id="search-error" class="field-error" hidden></div>
+      </form>
+
+      <!-- Loading, empty and error messages for the search request -->
+      <div id="search-feedback" class="feedback-slot" tabindex="-1"></div>
+
+      <div id="results-wrap" hidden>
+        <h3 id="results-heading" class="h5 mt-4" tabindex="-1">Results</h3>
+        <ul id="results" class="results-grid list-unstyled mb-0" aria-labelledby="results-heading"></ul>
+      </div>
+    </section>
+
+    <!-- ===== Step 2: planner (hidden until a show is selected) ===== -->
+    <section id="planner" aria-labelledby="planner-heading" hidden>
+      <h2 id="planner-heading" class="section-title" tabindex="-1">2. Plan your watch</h2>
+
+      <div class="row g-4">
+        <aside class="col-lg-4" aria-label="Selected show">
+          <article id="show-detail" class="panel"></article>
+        </aside>
+
+        <div class="col-lg-8">
+          <!-- Loading, empty and error messages for the episodes request -->
+          <div id="episodes-feedback" class="feedback-slot" tabindex="-1"></div>
+
+          <div id="controls-block" hidden>
+            <h3 id="plan-heading" class="h5" tabindex="-1">Your viewing plan</h3>
+
+            <form id="plan-form" class="panel" novalidate>
+              <fieldset class="mb-3">
+                <legend class="h6 mb-2">Seasons to include</legend>
+                <div id="season-options" class="season-options"></div>
+                <div class="d-flex gap-2 mt-2">
+                  <button type="button" id="select-all" class="btn btn-sm btn-outline-secondary">Select all</button>
+                  <button type="button" id="select-none" class="btn btn-sm btn-outline-secondary">Clear</button>
+                </div>
+                <div class="form-text">Specials are not included.</div>
+              </fieldset>
+
+              <div class="days-field">
+                <label for="days-input" class="form-label fw-semibold">Days to finish</label>
+                <input id="days-input" type="number" class="form-control" min="1" max="365" step="1"
+                       value="7" inputmode="numeric" aria-describedby="days-error">
+                <div id="days-error" class="field-error" hidden></div>
+              </div>
+            </form>
+
+            <p id="plan-summary" class="plan-summary" role="status" aria-live="polite"></p>
+
+            <dl class="stats" aria-label="Plan totals">
+              <div class="stat"><dt>Episodes</dt><dd id="stat-episodes">0</dd></div>
+              <div class="stat"><dt>Total time</dt><dd id="stat-total">0 min</dd></div>
+              <div class="stat"><dt>Time per day</dt><dd id="stat-perday">–</dd></div>
+              <div class="stat"><dt>Last viewing day</dt><dd id="stat-finish">–</dd></div>
+            </dl>
+            <p id="data-note" class="small text-body-secondary mb-0"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart, table and episode list -->
+      <div id="results-block" class="mt-4" hidden>
+        <div class="row g-4">
+          <section class="col-lg-7" aria-labelledby="chart-heading">
+            <div class="panel h-100">
+              <h3 id="chart-heading" class="h5">Runtime per season (hours)</h3>
+              <ul class="legend list-inline small mb-2" aria-hidden="true">
+                <li class="list-inline-item"><span class="swatch swatch-on"></span> Included in plan</li>
+                <li class="list-inline-item"><span class="swatch swatch-off"></span> Not included</li>
+              </ul>
+              <div id="chart-wrap" class="chart-wrap">
+                <canvas id="season-chart" role="img"
+                        aria-labelledby="chart-heading" aria-describedby="chart-text">
+                  Bar chart of runtime per season. The same numbers are in the table next to it.
+                </canvas>
+              </div>
+              <p id="chart-text" class="visually-hidden"></p>
+            </div>
+          </section>
+
+          <section class="col-lg-5" aria-labelledby="table-heading">
+            <div class="panel h-100">
+              <h3 id="table-heading" class="h5">Text version of the chart</h3>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <caption class="visually-hidden">Episodes and runtime for each season, and whether the season is included in the plan</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Season</th>
+                      <th scope="col" class="text-end">Episodes</th>
+                      <th scope="col" class="text-end">Runtime</th>
+                      <th scope="col">In plan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="season-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="mt-4" aria-labelledby="episodes-heading">
+          <div class="panel">
+            <h3 id="episodes-heading" class="h5">Episodes in your plan</h3>
+            <div id="episode-scroll" class="table-responsive episode-scroll" tabindex="0"
+                 role="region" aria-labelledby="episodes-heading">
+              <table class="table table-sm table-striped mb-0">
+                <caption class="visually-hidden">Episodes in the selected seasons</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Episode</th>
+                    <th scope="col">Title</th>
+                    <th scope="col">Aired</th>
+                    <th scope="col" class="text-end">Runtime</th>
+                  </tr>
+                </thead>
+                <tbody id="episode-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="mb-1">
+        TV data and images provided by
+        <a href="https://www.tvmaze.com/" rel="noopener">TVmaze.com</a>
+        under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>.
+        <a href="https://www.tvmaze.com/api" rel="noopener">API documentation and terms</a>.
+      </p>
+      <p class="mb-0 small">CS318 Assignment 3 – built with HTML, CSS, JavaScript and Bootstrap.</p>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

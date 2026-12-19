@@ -1,0 +1,245 @@
+/* Binge Planner – custom styles (layered on top of Bootstrap 5) */
+
+:root {
+  --bp-ink: #1b2430;
+  --bp-ink-soft: #3c4858;
+  --bp-paper: #f6f4ef;
+  --bp-panel: #ffffff;
+  --bp-line: #dcd8cf;
+  --bp-accent: #0f6b6b;        /* teal – primary actions + selected bars */
+  --bp-accent-dark: #0b5252;
+  --bp-bar-off: #c5c9cf;       /* bars not in the plan */
+  --bp-gold: #f5b301;          /* header highlight */
+  --bs-primary: var(--bp-accent);
+  --bs-primary-rgb: 15, 107, 107;
+  --bs-link-color: var(--bp-accent-dark);
+  --bs-link-hover-color: var(--bp-ink);
+}
+
+body {
+  background: var(--bp-paper);
+  color: var(--bp-ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main { flex: 1 0 auto; }
+
+/* Make Bootstrap's primary button use our teal */
+.btn-primary {
+  --bs-btn-bg: var(--bp-accent);
+  --bs-btn-border-color: var(--bp-accent);
+  --bs-btn-hover-bg: var(--bp-accent-dark);
+  --bs-btn-hover-border-color: var(--bp-accent-dark);
+  --bs-btn-active-bg: var(--bp-accent-dark);
+  --bs-btn-active-border-color: var(--bp-accent-dark);
+  --bs-btn-disabled-bg: var(--bp-accent);
+  --bs-btn-disabled-border-color: var(--bp-accent);
+}
+
+/* Strong, consistent keyboard focus */
+:focus-visible {
+  outline: 3px solid var(--bp-gold);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--bp-ink);
+}
+.form-control:focus, .btn:focus-visible, .form-check-input:focus {
+  box-shadow: 0 0 0 3px var(--bp-ink), 0 0 0 6px var(--bp-gold);
+  outline: none;
+}
+[tabindex="-1"]:focus { outline: none; box-shadow: none; }
+
+/* Skip link: hidden until focused */
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 1000;
+  padding: 0.6rem 1rem;
+  background: var(--bp-gold);
+  color: var(--bp-ink);
+  font-weight: 700;
+  border-radius: 0 0 0.5rem 0.5rem;
+  text-decoration: none;
+}
+.skip-link:focus { top: 0; }
+
+/* ---------- Header / footer ---------- */
+.site-header {
+  background: var(--bp-ink);
+  color: #fff;
+  padding: 2rem 0 1.6rem;
+  border-bottom: 6px solid var(--bp-gold);
+}
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.78rem;
+  color: var(--bp-gold);
+  font-weight: 700;
+}
+.site-title {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: clamp(2rem, 6vw, 3.1rem);
+  font-weight: 700;
+  margin: 0 0 0.3rem;
+  letter-spacing: -0.01em;
+}
+.site-tagline { max-width: 40rem; color: #d7dde6; font-size: 1.1rem; }
+
+.site-footer {
+  flex-shrink: 0;
+  background: var(--bp-ink);
+  color: #d7dde6;
+  padding: 1.25rem 0;
+  margin-top: 3rem;
+}
+.site-footer a { color: var(--bp-gold); }
+
+/* ---------- Layout bits ---------- */
+.section-title {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 1.6rem;
+  margin-bottom: 1rem;
+}
+
+.panel {
+  background: var(--bp-panel);
+  border: 1px solid var(--bp-line);
+  border-radius: 0.75rem;
+  padding: 1.1rem 1.25rem;
+}
+
+.feedback-slot:empty { display: none; }
+.feedback-slot { margin-top: 1rem; }
+.feedback-slot .alert { margin-bottom: 0; }
+
+.field-error {
+  color: #a1260f;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-top: 0.35rem;
+}
+
+/* ---------- Search results ---------- */
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+}
+
+.result-card {
+  display: flex;
+  gap: 0.9rem;
+  height: 100%;
+  padding: 0.8rem;
+  background: var(--bp-panel);
+  border: 2px solid var(--bp-line);
+  border-radius: 0.75rem;
+}
+.result-card.is-selected {
+  border-color: var(--bp-accent);
+  background: #eef7f6;
+}
+.result-body { min-width: 0; display: flex; flex-direction: column; flex: 1; }
+.result-title { font-size: 1.1rem; margin: 0 0 0.25rem; overflow-wrap: anywhere; }
+.result-meta { margin: 0 0 0.6rem; color: var(--bp-ink-soft); font-size: 0.92rem; }
+.result-meta .tag {
+  display: inline-block;
+  background: #ece8de;
+  border-radius: 0.3rem;
+  padding: 0.05rem 0.45rem;
+  margin: 0 0.25rem 0.25rem 0;
+  font-size: 0.82rem;
+  color: var(--bp-ink);
+}
+.result-card .btn { margin-top: auto; align-self: flex-start; }
+
+/* Poster images and their fallback */
+.poster, .poster-fallback {
+  flex: 0 0 auto;
+  width: 78px;
+  height: 110px;
+  border-radius: 0.4rem;
+  object-fit: cover;
+  background: #e5e1d6;
+}
+.poster-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--bp-ink-soft);
+  border: 1px dashed #aaa496;
+}
+.poster-lg, .poster-fallback.poster-lg { width: 120px; height: 170px; }
+
+/* ---------- Selected show panel ---------- */
+.detail-top { display: flex; gap: 1rem; align-items: flex-start; }
+.detail-title { font-size: 1.3rem; margin: 0 0 0.35rem; font-family: "Iowan Old Style", Georgia, serif; overflow-wrap: anywhere; }
+.detail-meta { margin: 0; padding: 0; list-style: none; font-size: 0.92rem; color: var(--bp-ink-soft); }
+.detail-summary { margin: 1rem 0 0; font-size: 0.95rem; line-height: 1.5; }
+
+/* ---------- Plan controls ---------- */
+.season-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.25rem 0.75rem;
+}
+.days-field { max-width: 12rem; }
+.form-control.is-invalid { border-color: #a1260f; }
+
+.plan-summary {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  border-left: 5px solid var(--bp-gold);
+  background: #fff9e6;
+  border-radius: 0.3rem;
+  font-size: 1.02rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+}
+.stat {
+  background: var(--bp-ink);
+  color: #fff;
+  border-radius: 0.6rem;
+  padding: 0.75rem 0.9rem;
+}
+.stat dt { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: #c3cbd6; font-weight: 600; }
+.stat dd { margin: 0.1rem 0 0; font-size: 1.35rem; font-weight: 700; overflow-wrap: anywhere; }
+
+/* ---------- Chart ---------- */
+.chart-wrap { width: 100%; }
+#season-chart { display: block; width: 100%; }
+.swatch { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 0.2rem; vertical-align: -0.1rem; margin-right: 0.2rem; }
+.swatch-on { background: var(--bp-accent); }
+.swatch-off { background: var(--bp-bar-off); }
+
+.row-off { color: #6b7380; }
+.badge-in { background: #d6efe9; color: #0b4a4a; }
+.badge-out { background: #ececec; color: #4b525c; }
+
+/* ---------- Episode list ---------- */
+.episode-scroll { max-height: 26rem; overflow: auto; border: 1px solid var(--bp-line); border-radius: 0.4rem; }
+.episode-scroll thead th { position: sticky; top: 0; background: #fff; z-index: 1; box-shadow: inset 0 -2px 0 var(--bp-line); }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 575.98px) {
+  .site-header { padding: 1.4rem 0 1.2rem; }
+  .panel { padding: 0.9rem; }
+  .poster-lg, .poster-fallback.poster-lg { width: 96px; height: 136px; }
+  .stat dd { font-size: 1.15rem; }
+  .input-group-lg > .btn, .input-group-lg > .form-control { font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner-border { animation-duration: 1.6s; }
+}
